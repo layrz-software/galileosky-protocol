@@ -1,0 +1,9 @@
+bin/
+*.test
+*.out
+coverage.txt
+capture*.log
+.atl/
+odd/
+.engram/
+testdata/sample_*
