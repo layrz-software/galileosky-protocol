@@ -7,7 +7,7 @@ Date: 2026-12-16
 The library decoded all the real traffic we gave it, without errors. Its output matches Layrz's Dart decoder in every
 compared field, and it read the inputs of a real Galileosky device correctly as they were switched by hand.
 
-One test is still pending: a device connected directly to a server over TCP.
+The server side of TCP is tested. Still pending: a device that connects to the server by itself and receives our ACK.
 
 | Check | Result |
 |---|---|
@@ -66,7 +66,8 @@ The command prints the ACK, and the server prints the values. `TestDecodeReportF
 
 ### Sample frame
 
-This is the frame that was compared with flespi.
+This is the frame that was compared with flespi. Its position was replaced and the CRC was calculated again, so its ACK
+is not the `0202C4` of the original.
 
 ```
 019F001073092064BC216B300FB29E43FFD39519FC3300000000346501350641F131423F0F432B450F004600009000000000C546D300000000D62626DB3FE8CD00DCB58C1400DD00000000DEFFFFFF7FE200000000E300000000E400000000E500000000E600000000E700000000E800000000E900000000EA227F647B1E000010DEC00000000000FB4E216BABE2CD00E14F216B3FE8CD0011000130FE0300850098A53B
@@ -187,12 +188,14 @@ Not compared: position, speed, altitude, temperature, iButton and the extended t
 | Test | What it proves |
 |---|---|
 | Comparison with flespi | 33 fields of one real message match |
+| ACK comparison with flespi | For that message, the library builds the same ACK that flespi sent: `0202C4` |
 | Manual examples | The head and command examples decode to the expected values |
 | Frame cut at every position | It is always rejected with an error |
 | Body cut by the device, with a valid CRC | What could be read is kept, and the rest is returned in `Unparsed` |
 | Damaged frame | It is rejected because of its CRC |
 | Fragmented or joined frames | The framer separates them correctly |
 | Server replay of one day of traffic | 871 frames received and 871 acknowledged |
+| TCP over the internet | A sample frame sent through ngrok was decoded and acknowledged |
 | Fuzzing | Over 1 million random inputs without a crash |
 
 Tests that need real traffic are skipped on GitHub, because those files are private. Coverage is 100% there too.
@@ -227,5 +230,6 @@ Not every group appeared in the real traffic. Tags that did not appear are imple
 
 ## Pending
 
-1. Connect a device directly over TCP, to confirm that it accepts the ACK and keeps sending.
+1. Connect a device directly over TCP, to confirm that it accepts the ACK and keeps sending. The device used here had no
+   SIM card. Do it with the first device of the real service, adding the service as its secondary server.
 2. Test with a GPS fix, to check real positions.
