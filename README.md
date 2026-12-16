@@ -85,7 +85,9 @@ Every error about received bytes matches `ErrBadData`. Use `errors.Is` with the 
 
 ## Documentation
 
-[Galileosky protocol manual](https://base.galileosky.com/articles/en-documentation/galileosky-protocol)
+- [How to test the communication](docs/communication-test.md)
+- [Test report](docs/test-report.md)
+- [Galileosky protocol manual](https://base.galileosky.com/articles/en-documentation/galileosky-protocol)
 
 ## License
 

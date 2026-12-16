@@ -52,6 +52,121 @@ Frames arrived about every 3 seconds. Two inputs were switched on and then off:
 - Output 2 went off for one frame at 15:19:28 and again at 15:19:46. The cause in the device is not known.
 - The device had no GPS fix, so this test does not cover real positions.
 
+## Frames to try
+
+Use these frames to check the library yourself. Start the server as explained in
+[How to test the communication](communication-test.md), then set `FRAME` to one of them and send it:
+
+```bash
+FRAME=<hexadecimal>
+(echo "$FRAME" | xxd -r -p; sleep 1) | nc 127.0.0.1 5599 | xxd -p
+```
+
+The command prints the ACK, and the server prints the values. `TestDecodeReportFrames` checks these frames too.
+
+### Sample frame
+
+This is the frame that was compared with flespi.
+
+```
+019F001073092064BC216B300FB29E43FFD39519FC3300000000346501350641F131423F0F432B450F004600009000000000C546D300000000D62626DB3FE8CD00DCB58C1400DD00000000DEFFFFFF7FE200000000E300000000E400000000E500000000E600000000E700000000E800000000E900000000EA227F647B1E000010DEC00000000000FB4E216BABE2CD00E14F216B3FE8CD0011000130FE0300850098A53B
+```
+
+ACK: `02a53b`. Result:
+
+```
+packet kind=telemetry imei="" unsent=false records=1
+  record 1 time=2026-12-15 22:17:08.000 UTC
+    archive_record_number      Uint           = 2419
+    time                       Timestamp      = 2026-12-15 22:17:08 UTC
+    position                   Position       = lat=-12.345678 lon=-65.432109 satellites=15 valid=true
+    motion                     Motion         = speed=0.0 km/h course=0.0
+    altitude                   Altitude       = 357
+    accuracy                   Accuracy       = 6
+    supply_voltage             Voltage        = 12.785 V
+    battery_voltage            Voltage        = 3.903 V
+    device_temperature         Temperature    = 43 C
+    outputs                    Bits           = 15 (0b1111)
+    inputs                     Bits           = 0 (0b0)
+    ibutton_1                  IButton        = 0
+    can8bitr1                  Register       = 70
+    ibutton_2                  IButton        = 0
+    can16bitr0                 Register       = 9766
+    can32bitr0                 Register       = 13494335
+    can32bitr1                 Register       = 1346741
+    can32bitr2                 Register       = 0
+    can32bitr3                 Register       = 2147483647
+    user_0                     Uint           = 0
+    user_1                     Uint           = 0
+    user_2                     Uint           = 0
+    user_3                     Uint           = 0
+    user_4                     Uint           = 0
+    user_5                     Uint           = 0
+    user_6                     Uint           = 0
+    user_7                     Uint           = 0
+    user_data                  UserData       = 7F647B1E000010DEC00000000000FB4E216BABE2CD00E14F216B3FE8CD0011000130
+    rssi                       RSSI           = -104 dBm
+```
+
+### Frames of the live test
+
+These are the frames where each input changed. The IMEI was replaced with zeros and the CRC was calculated again; the
+rest is what the device sent.
+
+**Input 0 on** — ACK `02e40f`, `inputs = 1 (0b1)`
+
+```
+01800001A00231033030303030303030303030303030300432001000002043B30600301000000000000000003300000000340000350041C82D42F80D432E450F004601009000000000C400DB00000000DC00000000DD00000000DE00000000EA1C7F60103001004403D900000000000000000000000000000000000010FE030085008FE40F
+```
+
+**Input 1 on** — ACK `022660`, `inputs = 3 (0b11)`
+
+```
+01800001A0023103303030303030303030303030303030043200100000204FB30600301000000000000000003300000000340000350041F52C42F80D432E450F004603009000000000C400DB00000000DC00000000DD00000000DE00000000EA1C7F60103001004403D900000000000000000000000000000000000010FE030085008F2660
+```
+
+**Input 0 off** — ACK `026270`, `inputs = 2 (0b10)`
+
+```
+01800001A0023103303030303030303030303030303030043200100000208FB30600301000000000000000003300000000340000350041332B42F90D432D450F004602009000000000C400DB00000000DC00000000DD00000000DE00000000EA1C7F60103001004403D900000000000000000000000000000000000010FE030085008F6270
+```
+
+**Input 1 off** — ACK `0271c6`, `inputs = 0 (0b0)`
+
+```
+01800001A002310330303030303030303030303030303004320010000020ABB306003010000000000000000033000000003400003500418C2D42F90D432E450F004600009000000000C400DB00000000DC00000000DD00000000DE00000000EA1C7F60103001004403D900000000000000000000000000000000000010FE030085008F71C6
+```
+
+Full result of the first one. In the other three, `inputs`, the time, the voltages and the temperature may change:
+
+```
+packet kind=telemetry imei="000000000000000" unsent=false records=1
+    hardware_version           Uint           = 160
+    firmware_version           Uint           = 49
+    imei                       Text           = "000000000000000"
+    device_number              Uint           = 50
+  record 1 time=1970-01-06 01:58:27.000 UTC
+    archive_record_number      Uint           = 0
+    time                       Timestamp      = 1970-01-06 01:58:27 UTC
+    position                   Position       = lat=0.000000 lon=0.000000 satellites=0 valid=false
+    motion                     Motion         = speed=0.0 km/h course=0.0
+    altitude                   Altitude       = 0
+    accuracy                   Accuracy       = 0
+    supply_voltage             Voltage        = 11.720 V
+    battery_voltage            Voltage        = 3.576 V
+    device_temperature         Temperature    = 46 C
+    outputs                    Bits           = 15 (0b1111)
+    inputs                     Bits           = 1 (0b1)
+    ibutton_1                  IButton        = 0
+    can8bitr0                  Register       = 0
+    can32bitr0                 Register       = 0
+    can32bitr1                 Register       = 0
+    can32bitr2                 Register       = 0
+    can32bitr3                 Register       = 0
+    user_data                  UserData       = 7F60103001004403D900000000000000000000000000000000000010
+    rssi                       RSSI           = -113 dBm
+```
+
 ## Comparison with the Dart decoder
 
 The same frames went through both decoders, and their output was compared line by line.
