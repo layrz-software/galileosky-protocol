@@ -52,7 +52,7 @@ func opensRecord(id, last byte, started bool) bool {
 	switch id {
 	case tagExtendedBlock:
 		return false
-	case 0x01, 0x02, tagIMEI, tagDeviceNumber, tagCommandNumber, tagCommandText, tagCommandData:
+	case tagHardwareVersion, tagFirmwareVersion, tagIMEI, tagDeviceNumber, tagCommandNumber, tagCommandText, tagCommandData:
 		return started && id <= last
 	}
 	return !started || id <= last
@@ -138,9 +138,14 @@ func decodeIButton(v []byte) Value        { return IButton(uintLE(v)) }
 func decodeRSSI(v []byte) Value           { return RSSI(int8(v[0])) }
 func decodeMAC(v []byte) Value            { return MAC(net.HardwareAddr(v)) }
 func decodeMetres(v []byte) Value         { return Metres(uintLE(v)) }
-func decodeCANMileage(v []byte) Value     { return Metres(uintLE(v) * 5) }
-func decodeFuelConsumed(v []byte) Value   { return Litres(float64(uintLE(v)) / 2) }
-func decodeChannel(v []byte) Value        { return Channel{Network: v[0] & 0x0F, Path: v[0] >> 4} }
+
+// decodeCANMileage counts in steps of 5 m.
+func decodeCANMileage(v []byte) Value { return Metres(uintLE(v) * 5) }
+
+// decodeFuelConsumed counts in steps of 0.5 l.
+func decodeFuelConsumed(v []byte) Value { return Litres(float64(uintLE(v)) / 2) }
+
+func decodeChannel(v []byte) Value { return Channel{Network: v[0] & 0x0F, Path: v[0] >> 4} }
 
 // decodeAcceleration reads three 10-bit axes where 512 is 0 g and 186 steps are 1 g.
 func decodeAcceleration(v []byte) Value {
@@ -154,6 +159,7 @@ func decodeEcoDrive(v []byte) Value {
 	return EcoDrive{Acceleration: g(v[0]), Braking: g(v[1]), Cornering: g(v[2]), Bump: g(v[3])}
 }
 
+// decodeEngine reads fuel level in steps of 0.4 %, coolant in °C from -40 and engine speed in steps of 0.125 rpm.
 func decodeEngine(v []byte) Value {
 	return Engine{FuelLevel: float64(v[0]) * 4 / 10, Celsius: int(v[1]) - 40, RPM: float64(uintLE(v[2:])) / 8}
 }

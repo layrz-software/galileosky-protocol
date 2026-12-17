@@ -7,20 +7,22 @@ import (
 )
 
 const (
-	tagIMEI          = 0x03
-	tagDeviceNumber  = 0x04
-	tagArchiveRecord = 0x10
-	tagCurrentRecord = 0x11
-	tagTime          = 0x20
-	tagMilliseconds  = 0x21
-	tagPosition      = 0x30
-	tagAccuracy      = 0x35
-	tagRefrigeration = 0x5B
-	tagCommandNumber = 0xE0
-	tagCommandText   = 0xE1
-	tagUserData      = 0xEA
-	tagCommandData   = 0xEB
-	tagExtendedBlock = 0xFE
+	tagHardwareVersion = 0x01
+	tagFirmwareVersion = 0x02
+	tagIMEI            = 0x03
+	tagDeviceNumber    = 0x04
+	tagArchiveRecord   = 0x10
+	tagCurrentRecord   = 0x11
+	tagTime            = 0x20
+	tagMilliseconds    = 0x21
+	tagPosition        = 0x30
+	tagAccuracy        = 0x35
+	tagRefrigeration   = 0x5B
+	tagCommandNumber   = 0xE0
+	tagCommandText     = 0xE1
+	tagUserData        = 0xEA
+	tagCommandData     = 0xEB
+	tagExtendedBlock   = 0xFE
 
 	variable = -1
 )
@@ -38,8 +40,8 @@ type tagSpec struct {
 }
 
 var mainTags = index([]tagSpec{
-	{0x01, 0x01, 1, "hardware_version", 0, decodeUint},
-	{0x02, 0x02, 1, "firmware_version", 0, decodeUint},
+	{tagHardwareVersion, tagHardwareVersion, 1, "hardware_version", 0, decodeUint},
+	{tagFirmwareVersion, tagFirmwareVersion, 1, "firmware_version", 0, decodeUint},
 	{tagIMEI, tagIMEI, 15, "imei", 0, decodeText},
 	{tagDeviceNumber, tagDeviceNumber, 2, "device_number", 0, decodeUint},
 	{tagArchiveRecord, tagArchiveRecord, 2, "archive_record_number", 0, decodeUint},
