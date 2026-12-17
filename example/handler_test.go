@@ -95,14 +95,14 @@ func TestHandleDoesNotAckDamagedFrames(t *testing.T) {
 	}
 }
 
-func TestHandleSavesWhatItCannotDecode(t *testing.T) {
+func TestHandleSavesAndAcksWhatItCannotDecode(t *testing.T) {
 	frame := fixture(t, "spec_compressed")
 	var saved bytes.Buffer
 	answers, logs := talk(t, &saved, frame)
 	if !strings.Contains(saved.String(), strings.ToUpper(hex.EncodeToString(frame))) {
 		t.Errorf("capture = %q", saved.String())
 	}
-	if len(answers) != 0 || !strings.Contains(logs, "unsupported") {
+	if !bytes.Equal(answers, []byte{0x02, 0x59, 0x93}) || !strings.Contains(logs, "unsupported") {
 		t.Errorf("answers = %X, log = %s", answers, logs)
 	}
 }

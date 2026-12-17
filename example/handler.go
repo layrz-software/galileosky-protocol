@@ -3,6 +3,7 @@ package main
 import (
 	"bufio"
 	"encoding/hex"
+	"errors"
 	"fmt"
 	"io"
 	"log"
@@ -38,10 +39,14 @@ func handle(conn net.Conn, c *capture, idle time.Duration) {
 			log.Printf("[%s] capture failed, frame not acknowledged: %v", remote, saveErr)
 			return
 		}
+		unsupported := errors.Is(err, galileosky.ErrUnsupported)
 		if err != nil {
 			log.Printf("[%s] decode error: %v\n  frame: %s", remote, err, hex.EncodeToString(frame))
-			return // no ack: the device keeps the records and retries
+			if !unsupported {
+				return // no ack: the device keeps the records and retries
+			}
 		}
+		// An unsupported frame is acknowledged once saved, or the device would resend it forever.
 		ack, err := galileosky.Ack(frame)
 		if err == nil {
 			_, err = conn.Write(ack)
@@ -50,7 +55,9 @@ func handle(conn net.Conn, c *capture, idle time.Duration) {
 			log.Printf("[%s] ack failed: %v", remote, err)
 			return
 		}
-		printPacket(remote, imei, p)
+		if !unsupported {
+			printPacket(remote, imei, p)
+		}
 	}
 	if err := sc.Err(); err != nil {
 		log.Printf("[%s] stream error: %v\n  data: %s", remote, err, hex.EncodeToString(framer.BadData()))

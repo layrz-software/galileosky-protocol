@@ -22,7 +22,8 @@ ngrok tcp 5599
 The device does not send an acknowledged record again. On a device in production, add this server as the secondary one
 instead of replacing the main server. The capture has real IMEIs and positions, so git ignores it.
 
-Compressed packets are saved but not acknowledged, so turn compression off in the device.
+Compressed packets are saved and acknowledged but not decoded, so turn compression off in the device to see their
+values.
 
 Local check, which answers `028f29`:
 
