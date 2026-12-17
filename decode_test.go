@@ -68,6 +68,7 @@ func TestDecodeValues(t *testing.T) {
 		{"modbus after the gap", "FE0600610064000000", "modbus_32", Scaled(1)},
 		{"bluetooth", "FE0600210007000000", "bluetooth_0", Uint(7)},
 		{"cell id", "FE040081000100", "cell_id", Uint(1)},
+		{"32-bit cell id", "FE0600950040E20100", "cell_id_32bit", Uint(123456)},
 		{"rssi", "FE0300850099", "rssi", RSSI(-103)},
 		{"extended thermometer, spec", "FE060086000600801A", "extended_thermometer_0", Thermometer{ID: 6, Celsius: 26.5, Connected: true}},
 		{"disconnected extended thermometer, spec", "FE06008D007F000080", "extended_thermometer_7", Thermometer{ID: 127, Celsius: -128}},

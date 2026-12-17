@@ -113,6 +113,7 @@ var extendedTags = index([]tagSpec{
 	{0x92, 0x92, 15, "sim_imsi", 0, decodeText},
 	{0x93, 0x93, 1, "sim_slot", 0, decodeUint},
 	{0x94, 0x94, 20, "sim_ccid", 0, decodeText},
+	{0x95, 0x95, 4, "cell_id_32bit", 0, decodeUint},
 	{0xA4, 0xA4, 1, "wifi_status", 0, decodeUint},
 	{0xA5, 0xA5, 1, "wifi_error", 0, decodeUint},
 	{0xA6, 0xA6, 1, "gsm_status", 0, decodeUint},
